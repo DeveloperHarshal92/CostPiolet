@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: costpiolet_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: costpiolet
+      POSTGRES_PASSWORD: costpiolet
+      POSTGRES_DB: costpiolet
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U costpiolet -d costpiolet"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: costpiolet_redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile.dev
+    container_name: costpiolet_api
+    restart: always
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://costpiolet:costpiolet@postgres:5432/costpiolet
+      REDIS_URL: redis://redis:6379
+      FRONTEND_URL: http://localhost:5173
+      API_URL: http://localhost:3000
+      JWT_SECRET: dev_jwt_secret_must_be_at_least_32_characters_long
+      ENCRYPTION_KEY: dev_encryption_key_32_bytes_long_secret!
+      KEY_HASH_PEPPER: dev_key_hash_pepper_at_least_16_chars!
+      EMBEDDING_PROVIDER: gemini
+      EMBEDDING_MODEL: gemini-embedding-001
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/api/node_modules
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile.dev
+    container_name: costpiolet_web
+    restart: always
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/apps/web/node_modules
+
+volumes:
+  postgres_data:
+  redis_data:
+

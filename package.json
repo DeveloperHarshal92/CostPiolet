@@ -1,0 +1,24 @@
+{
+  "name": "costpiolet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-Hosted LLM Gateway / Cost-Aware Router",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.3.3"
+  }
+}
+
