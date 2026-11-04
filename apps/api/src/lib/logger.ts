@@ -3,6 +3,20 @@ import { env } from '../config/index.js';
 
 export const logger = pino({
   level: env.LOG_LEVEL,
+  redact: {
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      '*.password',
+      '*.password_hash',
+      '*.key_encrypted',
+      '*.token_hash',
+      '*.key_hash',
+      'prompt_text',
+      '*.prompt_text',
+    ],
+    censor: '[REDACTED]',
+  },
   transport:
     env.NODE_ENV === 'development'
       ? {
@@ -15,4 +29,3 @@ export const logger = pino({
         }
       : undefined,
 });
-

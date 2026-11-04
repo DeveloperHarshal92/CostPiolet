@@ -1,10 +1,17 @@
 import { HealthResponse } from '@costpiolet/shared';
 import { redis } from '../../lib/redis.js';
+import { prisma } from '../../lib/prisma.js';
 
 export class HealthService {
   public async getHealth(): Promise<HealthResponse['data']> {
-    // Database check (Phase 1 uses connection stub, Phase 2 connects Prisma)
-    const isDbOk = true;
+    // Real Database check via Prisma SELECT 1
+    let isDbOk = false;
+    try {
+      await prisma.$queryRaw`SELECT 1`;
+      isDbOk = true;
+    } catch {
+      isDbOk = false;
+    }
 
     // Real Redis ping
     let isRedisOk = false;

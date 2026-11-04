@@ -5,6 +5,7 @@ import { env } from './config/index.js';
 import { requestIdMiddleware } from './middleware/request-id.js';
 import { errorHandler } from './middleware/error-handler.js';
 import { registerRoutes } from './routes/index.js';
+import { ApiError } from './lib/errors.js';
 
 export const createApp = () => {
   const app = express();
@@ -29,9 +30,13 @@ export const createApp = () => {
   // 5. Mount application routes
   app.use(registerRoutes());
 
-  // 6. Centralized Error Handler (strictly last)
+  // 6. 404 Catch-All Handler (Throws standard ApiError NOT_FOUND envelope)
+  app.use((_req, _res, next) => {
+    next(new ApiError('NOT_FOUND', 404, 'Endpoint not found'));
+  });
+
+  // 7. Centralized Error Handler (strictly last)
   app.use(errorHandler);
 
   return app;
 };
-

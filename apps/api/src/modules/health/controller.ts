@@ -4,8 +4,7 @@ import { healthService } from './service.js';
 export const getHealthHandler = async (_req: Request, res: Response, next: NextFunction) => {
   try {
     const health = await healthService.getHealth();
-    const httpStatus = health.status === 'ok' ? 200 : 503;
-    res.status(httpStatus).json({
+    res.status(200).json({
       data: health,
       meta: null,
     });

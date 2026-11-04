@@ -12,12 +12,14 @@ import { createApp } from '../src/app.js';
 import { ApiError } from '../src/lib/errors.js';
 import { errorHandler } from '../src/middleware/error-handler.js';
 import { redis } from '../src/lib/redis.js';
+import { prisma } from '../src/lib/prisma.js';
 
 describe('Health and Middleware Integration', () => {
   const app = createApp();
 
   beforeEach(() => {
     vi.spyOn(redis, 'ping').mockResolvedValue('PONG');
+    vi.spyOn(prisma, '$queryRaw').mockResolvedValue([{ 1: 1 }] as any);
   });
 
   it('GET /health returns 200 with status ok and DB/Redis indicators', async () => {
@@ -34,6 +36,15 @@ describe('Health and Middleware Integration', () => {
     const res = await request(app).get('/v1/health');
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('ok');
+  });
+
+  it('GET /health returns degraded status (HTTP 200) when database or redis is down', async () => {
+    vi.spyOn(prisma, '$queryRaw').mockRejectedValueOnce(new Error('DB connection failed'));
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('degraded');
+    expect(res.body.data.db).toBe('down');
+    expect(res.body.data.redis).toBe('ok');
   });
 
   it('Formats ApiError instances into the standard error envelope', async () => {

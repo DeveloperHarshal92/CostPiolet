@@ -38,6 +38,3 @@ Thumbs.db
 # Local database volumes
 postgres_data/
 redis_data/
-
-# Documents
-docs/
