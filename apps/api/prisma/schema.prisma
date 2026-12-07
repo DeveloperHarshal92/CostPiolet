@@ -72,6 +72,7 @@ model ApiKey {
   daily_token_quota Int       @default(10000) @map("daily_token_quota")
   cache_enabled     Boolean   @default(true) @map("cache_enabled")
   cache_threshold   Float     @default(0.92) @map("cache_threshold") @db.Real
+  allowed_models    String[]  @map("allowed_models")
   is_active         Boolean   @default(true) @map("is_active")
   created_at        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   last_used_at      DateTime? @map("last_used_at") @db.Timestamptz(6)

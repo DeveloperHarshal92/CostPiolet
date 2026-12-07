@@ -71,9 +71,11 @@
 ### 2.2 Dashboard Auth — JWT + Refresh
 
 - **Access Token:** JWT, 15 min expiry, signed with `JWT_SECRET`. Payload: `user_id` only. No roles in MVP (Owner only). No secrets in JWT.
-- **Refresh Token:** Opaque random string, 7 days, stored hashed in `refresh_tokens` table. Sent as HttpOnly, Secure, SameSite=Lax cookie. Never in JSON body. Never in localStorage.
-- **Rotation:** On every `POST /auth/refresh`, old refresh row gets `revoked_at = now()`, new refresh is issued. Old token must be rejected after rotation.
-- **Logout:** `POST /auth/logout` revokes the current refresh token. Frontend clears access token from memory.
+- **Refresh Token:** Opaque random string, 7 days, stored hashed in `refresh_tokens` table. Sent as `HttpOnly`, `SameSite=Lax` (`Secure` in production) cookie scoped to `/api/v1/auth`. Never in JSON body. Never in `localStorage`.
+- **Same-Site Deployment & CSRF:** Cookie-authenticated endpoints (`POST /auth/refresh`, `POST /auth/logout`) enforce `SameSite=Lax` cookies, explicit `Origin` header validation against `FRONTEND_URL` (rejecting empty/null/untrusted origins with `403 FORBIDDEN`; missing `Origin` is allowed only for non-browser clients/tests while cross-site browser POSTs are blocked by `SameSite=Lax`), and strict `FRONTEND_URL` CORS. Production frontend and API deployments must be **same-site** (e.g., via Nginx reverse proxy or subdomains of the same registrable domain). Deploying frontend and API cross-site on separate registrable domains requires `SameSite=None; Secure` combined with an explicit CSRF token header (out of MVP scope).
+- **Cross-Tab Refresh Coordination:** Frontend coordinates multi-tab refresh calls via `BroadcastChannel` and Web Locks (`navigator.locks`), which requires a Secure Context (`https://` or `http://localhost`).
+- **Rotation:** On every `POST /auth/refresh`, old refresh row gets `revoked_at = now()`, new refresh is issued using a PostgreSQL row lock (`SELECT ... FOR UPDATE`). Old token must be rejected after rotation; genuine subsequent replay revokes all active sessions for that user.
+- **Logout:** `POST /auth/logout` revokes the refresh token presented in the `cp_refresh` cookie (optional JWT) and clears `cp_refresh` and `cp_google_reauth` cookies, ensuring users whose short-lived access token has already expired can still log out cleanly. Frontend clears access token from memory and notifies open tabs via `BroadcastChannel`.
 - **Password change:** Revokes all refresh tokens for that user (all sessions logged out).
 
 ### 2.3 Gateway Auth — CostPiolet Key
@@ -119,7 +121,7 @@ Base: `/api/v1`
 | GET | `/auth/google` | Start Google OAuth flow | Public |
 | GET | `/auth/google/callback` | Google OAuth callback, issue Access + Refresh | Public |
 | POST | `/auth/refresh` | Issue new Access Token using Refresh cookie | Refresh cookie |
-| POST | `/auth/logout` | Revoke current Refresh token | JWT |
+| POST | `/auth/logout` | Revoke current Refresh token and clear auth cookies | Refresh cookie (JWT optional) |
 | POST | `/auth/forgot-password` | Send password-reset email (Should-Have) | Public |
 | POST | `/auth/reset-password` | Reset password with token (Should-Have) | Public |
 

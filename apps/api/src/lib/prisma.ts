@@ -24,7 +24,8 @@ if (env.NODE_ENV !== 'production') {
 }
 
 if (env.NODE_ENV === 'development') {
-  (prisma as any).$on('error', (e: any) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (prisma as any).$on('error', (e: { target?: string; message: string }) => {
     logger.error({ msg: 'Prisma error', target: e.target, message: e.message });
   });
 }

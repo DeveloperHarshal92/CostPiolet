@@ -1,16 +1,27 @@
 FROM node:20-alpine
 
+RUN apk add --no-cache openssl libc6-compat
+
 WORKDIR /app
 
-COPY package.json ./
+# Copy root manifests and lockfile
+COPY package.json package-lock.json ./
+
+# Copy all workspace manifests for deterministic npm ci resolution
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/api/package.json ./apps/api/
+COPY apps/web/package.json ./apps/web/
 
-RUN npm install
+# Install dependencies deterministically
+RUN npm ci
 
+# Copy Prisma schema and generate Linux-compatible client
+COPY apps/api/prisma ./apps/api/prisma
+RUN npm run prisma:generate --workspace=@costpiolet/api
+
+# Copy the rest of the application
 COPY . .
 
 EXPOSE 3000
 
 CMD ["npm", "run", "dev", "--workspace=@costpiolet/api"]
-

@@ -45,11 +45,12 @@ services:
       REDIS_URL: redis://redis:6379
       FRONTEND_URL: http://localhost:5173
       API_URL: http://localhost:3000
-      JWT_SECRET: dev_jwt_secret_must_be_at_least_32_characters_long
-      ENCRYPTION_KEY: dev_encryption_key_32_bytes_long_secret!
-      KEY_HASH_PEPPER: dev_key_hash_pepper_at_least_16_chars!
+      JWT_SECRET: ${JWT_SECRET:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      KEY_HASH_PEPPER: ${KEY_HASH_PEPPER:-}
       EMBEDDING_PROVIDER: gemini
       EMBEDDING_MODEL: gemini-embedding-001
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
     ports:
       - "3000:3000"
     depends_on:
@@ -57,10 +58,17 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     volumes:
       - .:/app
       - /app/node_modules
       - /app/apps/api/node_modules
+      - /app/packages/shared/node_modules
 
   web:
     build:
@@ -76,8 +84,8 @@ services:
       - .:/app
       - /app/node_modules
       - /app/apps/web/node_modules
+      - /app/packages/shared/node_modules
 
 volumes:
   postgres_data:
   redis_data:
-

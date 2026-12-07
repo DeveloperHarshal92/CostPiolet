@@ -1,17 +1,44 @@
-export function App() {
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from './lib/query-client.js';
+import { bootstrapAuthSession } from './hooks/use-auth.js';
+import { RequireAuth } from './components/RequireAuth.js';
+import { Login } from './pages/Login.js';
+import { Signup } from './pages/Signup.js';
+import { AuthCallback } from './pages/AuthCallback.js';
+import { DashboardPlaceholder } from './pages/DashboardPlaceholder.js';
+
+export function AppRoutes() {
+  useEffect(() => {
+    // Attempt silent session hydration via HttpOnly refresh cookie on initial load
+    if (window.location.pathname !== '/auth/callback') {
+      void bootstrapAuthSession();
+    }
+  }, []);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-page p-6">
-      <div className="w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-sm">
-        <h1 className="text-xl font-bold text-slate-900">CostPiolet</h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Self-Hosted LLM Gateway / Cost-Aware Router.
-        </p>
-        <div className="mt-4 rounded-lg bg-emerald-50 p-3 text-xs font-medium text-emerald-800">
-          Phase 1 Scaffold Running cleanly on port 5173.
-        </div>
-      </div>
-    </div>
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+      <Route path="/auth/callback" element={<AuthCallback />} />
+
+      <Route element={<RequireAuth />}>
+        <Route path="/dashboard" element={<DashboardPlaceholder />} />
+      </Route>
+
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
   );
 }
 
-
+export function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </QueryClientProvider>
+  );
+}

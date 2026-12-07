@@ -19,7 +19,7 @@ describe('Health and Middleware Integration', () => {
 
   beforeEach(() => {
     vi.spyOn(redis, 'ping').mockResolvedValue('PONG');
-    vi.spyOn(prisma, '$queryRaw').mockResolvedValue([{ 1: 1 }] as any);
+    vi.spyOn(prisma, '$queryRaw').mockResolvedValue([{ 1: 1 }] as unknown as ReturnType<typeof prisma.$queryRaw>);
   });
 
   it('GET /health returns 200 with status ok and DB/Redis indicators', async () => {

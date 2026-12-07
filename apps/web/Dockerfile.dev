@@ -2,15 +2,20 @@ FROM node:20-alpine
 
 WORKDIR /app
 
-COPY package.json ./
+# Copy root manifests and lockfile
+COPY package.json package-lock.json ./
+
+# Copy all workspace manifests for deterministic npm ci resolution
 COPY packages/shared/package.json ./packages/shared/
 COPY apps/web/package.json ./apps/web/
+COPY apps/api/package.json ./apps/api/
 
-RUN npm install
+# Install dependencies deterministically
+RUN npm ci
 
+# Copy the rest of the application
 COPY . .
 
 EXPOSE 5173
 
 CMD ["npm", "run", "dev", "--workspace=@costpiolet/web", "--", "--host", "0.0.0.0"]
-

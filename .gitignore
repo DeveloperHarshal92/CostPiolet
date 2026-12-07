@@ -3,17 +3,17 @@ node_modules/
 .pnp
 .pnp.js
 
-# Environment variables (Never commit .env)
+# Environment variables & local secrets (Never commit secrets)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+.env.*
+!.env.example
+*.local
 
 # Build outputs
 dist/
 build/
 .turbo/
+
 
 # Logs
 npm-debug.log*
@@ -27,14 +27,38 @@ coverage/
 test-results/
 playwright-report/
 
-# OS and Editor
+# OS and Editor metadata
 .DS_Store
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
 .idea/
+*.swp
+*.swo
 
-# Local database volumes
+# Docker temporary & override files
+.docker/
+*.cid
+docker-compose.override.yml
+
+# Private certificates, keys & secrets
+*.pem
+*.key
+*.crt
+*.cer
+*.pfx
+*.p12
+secrets/*
+!secrets/*.example
+!secrets/README.md
+
+# Local database dumps, backups & persistent data
 postgres_data/
 redis_data/
+dump.rdb
+*.dump
+*.backup
+*.bak
+*.dump.gz
+*.sql.gz

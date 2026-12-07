@@ -10,6 +10,7 @@ dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 import { PrismaClient } from '@prisma/client';
 import { encrypt } from '../src/lib/encryption.js';
 import { hashApiKey } from '../src/lib/hashing.js';
+import { hashPassword } from '../src/lib/password.js';
 
 const prisma = new PrismaClient();
 
@@ -22,19 +23,20 @@ export async function main() {
   console.log('Seeding development database for CostPiolet...');
 
   // 1. Demo User (Upsert by unique email)
-  // Demo password bcrypt hash for "demo1234" (cost 12)
-  const DEMO_PASSWORD_HASH = '$2b$12$e8w.b0n0XQ0k8.5jQ1R2ge6f1nL9N1fT1lH1J1k1K1l1m1n1o1p1q';
+  // Dev-only demo password hash for "demo1234" (bcrypt cost 12)
+  const demoPasswordHash = await hashPassword('demo1234');
   const demoUser = await prisma.user.upsert({
     where: { email: 'demo@costpiolet.local' },
     update: {
       name: 'Demo User',
       auth_provider: 'email',
+      password_hash: demoPasswordHash,
     },
     create: {
       email: 'demo@costpiolet.local',
       name: 'Demo User',
       auth_provider: 'email',
-      password_hash: DEMO_PASSWORD_HASH,
+      password_hash: demoPasswordHash,
     },
   });
 

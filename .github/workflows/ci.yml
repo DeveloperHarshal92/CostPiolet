@@ -30,6 +30,6 @@ jobs:
           DATABASE_URL: postgresql://costpiolet:costpiolet@localhost:5432/costpiolet
           REDIS_URL: redis://localhost:6379
           JWT_SECRET: test_secret_32_characters_minimum_len
-          ENCRYPTION_KEY: test_encryption_key_32_bytes_long!
+          ENCRYPTION_KEY: ci_test_only_aes256_key_32bytes!
           KEY_HASH_PEPPER: test_pepper_at_least_16_characters
 
